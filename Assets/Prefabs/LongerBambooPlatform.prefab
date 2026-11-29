@@ -81,7 +81,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: 9069944796333233149, guid: 923fe8a19a4802d4d9029c0900105eba, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -191,7 +191,8 @@ PolygonCollider2D:
       - {x: -2.3652365, y: 0.33062145}
       - {x: -2.724204, y: 0.32976052}
       - {x: -2.7294745, y: 0.32659203}
-      - {x: -2.9202514, y: -0.953652}
+      - {x: -3.1385844, y: -0.6886732}
+      - {x: -2.7289898, y: -0.57696265}
       - {x: -2.73, y: -0.24499999}
       - {x: -2.7259405, y: -0.2407428}
       - {x: -2.4121783, y: -0.24232799}

@@ -10,12 +10,36 @@ public class PlayerController : MonoBehaviour
     private float inputHorizontal;
     private Animator playerAnimator;
     public float jumpForce;
-    public GameObject speedPowerup;
+    public GameObject speedPowerupSprite;
+    public GameObject invinciblePowerupSprite;
+    public GameObject bunnyPowerupSprite;
+    private bool isInvincible = false;
+    private float speedTime = 5f;
+    private float invincibleTime = 5f;
+    private float bunnyTime = 5f;
+    private bool isSpeedPowerupActive = false;
+    private bool isInvinciblePowerupActive = false;
+    private bool isBunnyPowerupActive = false;
+    public int shurikensBlocked = 0;
+    public int bombsClicked = 0;
+
+
+    //Score handling
+    private PlayerScore playerScoreScript;
+    private GameObject gameManager;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        gameManager = GameObject.Find("GameManager");
+        playerScoreScript = gameManager.GetComponent<PlayerScore>();
+
+
         rb = GetComponent<Rigidbody2D>();
         playerAnimator = GetComponent<Animator>();
+        speedPowerupSprite.SetActive(false);
+        invinciblePowerupSprite.SetActive(false);
+        bunnyPowerupSprite.SetActive(false);
     }
 
     // Update is called once per frame
@@ -24,6 +48,43 @@ public class PlayerController : MonoBehaviour
         movePlayerLateral();
         jump();
         fallDown();
+        block();
+
+        if (isSpeedPowerupActive == true)
+        {
+            speedTime -= Time.deltaTime;
+
+            if (speedTime <= 0)
+            {
+                speedPowerupSprite.SetActive(false);
+                isSpeedPowerupActive = false;
+                movementSpeed = 10;
+            }    
+        }
+
+        if (isBunnyPowerupActive == true)
+        {
+            bunnyTime -= Time.deltaTime;
+
+            if (bunnyTime <= 0)
+            {
+                bunnyPowerupSprite.SetActive(false);
+                isBunnyPowerupActive = false;
+                jumpForce = 10;
+            }
+        }
+
+        if (isInvinciblePowerupActive == true)
+        {
+            invincibleTime -= Time.deltaTime;
+
+            if (invincibleTime <= 0)
+            {
+                invinciblePowerupSprite.SetActive(false);
+                isInvinciblePowerupActive = false;
+                isInvincible = false;
+            }
+        }
     }
 
     private void movePlayerLateral()
@@ -65,6 +126,25 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void block()
+    {
+        if (Input.GetKey(KeyCode.LeftShift))
+        {
+            playerAnimator.SetBool("isBlocking", true);
+
+            if (playerAnimator.GetBool("isJumping") == true)
+            {
+                playerAnimator.SetBool("isJumping", false);
+                playerAnimator.SetBool("isBlocking", true);
+            }
+
+        }
+        else
+        {
+            playerAnimator.SetBool("isBlocking", false);
+        }
+    }
+
     private void fallDown()
     {
         if (Input.GetKey(KeyCode.S))
@@ -87,33 +167,84 @@ public class PlayerController : MonoBehaviour
 
         if (collision.gameObject.CompareTag("Shuriken"))
         {
-            SceneManager.LoadScene("Level");
+            if (isInvincible == true || playerAnimator.GetBool("isBlocking") == true)
+            {
+                shurikensBlocked++;
+                Destroy(collision.gameObject);
+            }
+            else
+            {
+                playerScoreScript.SaveToLeaderboard();
+                SceneManager.LoadScene("Game Over");
+            }
         }
 
         if (collision.gameObject.CompareTag("Spike"))
         {
-            SceneManager.LoadScene("Level");
+            if (isInvincible == true)
+            {
+                Destroy(collision.gameObject);
+            }
+            else
+            {
+                playerScoreScript.SaveToLeaderboard();
+                SceneManager.LoadScene("Game Over");
+            }
         }
 
         if (collision.gameObject.CompareTag("Bomb"))
         {
-            SceneManager.LoadScene("Level");
+            if (isInvincible == true)
+            {
+                bombsClicked++;
+                Destroy(collision.gameObject);
+            }
+            else
+            {
+                playerScoreScript.SaveToLeaderboard();
+                SceneManager.LoadScene("Game Over");
+            }
         }
 
         if (collision.gameObject.CompareTag("OB"))
         {
-            SceneManager.LoadScene("Level");
+            playerScoreScript.SaveToLeaderboard();
+            SceneManager.LoadScene("Game Over");
         }
 
         if (collision.gameObject.CompareTag("SpeedPowerup"))
         {
+            speedTime = 5f;
+            ScoreData itemScore = collision.gameObject.GetComponent<ScoreData>();
+            playerScoreScript.setPlayerScore(itemScore.getScoreValue());
+
+            speedPowerupSprite.SetActive(true);
+            isSpeedPowerupActive = true;
             movementSpeed = 15;
             Destroy(collision.gameObject);
         }
 
         if (collision.gameObject.CompareTag("BigJumpPowerup"))
         {
+            bunnyTime = 5f;
+            ScoreData itemScore = collision.gameObject.GetComponent<ScoreData>();
+            playerScoreScript.setPlayerScore(itemScore.getScoreValue());
+
+            bunnyPowerupSprite.SetActive(true);
+            isBunnyPowerupActive = true;
             jumpForce = 15;
+            Destroy(collision.gameObject);
+        }
+
+        if (collision.gameObject.CompareTag("InvinciblePowerup"))
+        {
+            invincibleTime = 5f;
+            ScoreData itemScore = collision.gameObject.GetComponent<ScoreData>();
+            playerScoreScript.setPlayerScore(itemScore.getScoreValue());
+
+            invinciblePowerupSprite.SetActive(true);
+            isInvinciblePowerupActive = true;
+            isInvincible = true;
             Destroy(collision.gameObject);
         }
     }

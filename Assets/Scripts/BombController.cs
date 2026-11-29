@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class BombController : MonoBehaviour
 {
+    private PlayerController playerController;
     private Rigidbody2D rb;
     [SerializeField] private float Speed;
 

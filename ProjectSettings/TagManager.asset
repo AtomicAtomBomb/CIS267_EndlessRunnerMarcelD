@@ -13,6 +13,7 @@ TagManager:
   - SpeedPowerup
   - InvinciblePowerup
   - Bomb
+  - GameManager
   layers:
   - Default
   - TransparentFX
